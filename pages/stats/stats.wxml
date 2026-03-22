@@ -1,0 +1,109 @@
+<!--pages/stats/stats.wxml-->
+<view class="container">
+  <!-- 时间范围选择 -->
+  <view class="tab-bar">
+    <view class="tab-item {{activeTab === 'day' ? 'active' : ''}}" bindtap="switchTab" data-tab="day">日</view>
+    <view class="tab-item {{activeTab === 'week' ? 'active' : ''}}" bindtap="switchTab" data-tab="week">周</view>
+    <view class="tab-item {{activeTab === 'month' ? 'active' : ''}}" bindtap="switchTab" data-tab="month">月</view>
+    <view class="tab-item {{activeTab === 'year' ? 'active' : ''}}" bindtap="switchTab" data-tab="year">年</view>
+  </view>
+
+  <!-- 日期导航 -->
+  <view class="date-nav">
+    <view class="nav-btn" bindtap="prevPeriod">◀</view>
+    <view class="date-display">{{dateDisplay}}</view>
+    <view class="nav-btn {{isCurrentPeriod ? 'disabled' : ''}}" bindtap="nextPeriod">▶</view>
+  </view>
+
+  <!-- 统计卡片 -->
+  <view class="stats-summary">
+    <view class="summary-card card">
+      <text class="summary-label">总计划数</text>
+      <text class="summary-value total">{{stats.total}}</text>
+    </view>
+    <view class="summary-card card">
+      <text class="summary-label">已完成</text>
+      <text class="summary-value completed">{{stats.completed}}</text>
+    </view>
+    <view class="summary-card card">
+      <text class="summary-label">完成率</text>
+      <text class="summary-value rate">{{stats.rate}}%</text>
+    </view>
+  </view>
+
+  <!-- 完成率进度条 -->
+  <view class="progress-container card">
+    <text class="progress-label">完成进度</text>
+    <view class="progress-bar">
+      <view class="progress-fill" style="width: {{stats.rate}}%"></view>
+    </view>
+    <text class="progress-text">{{stats.completed}}/{{stats.total}} 项已完成</text>
+  </view>
+
+  <!-- 详细统计 -->
+  <view class="detail-stats">
+    <view class="detail-title">详细统计</view>
+
+    <!-- 日统计详情 -->
+    <block wx:if="{{activeTab === 'day'}}">
+      <view class="time-stats card" wx:for="{{timeSlotStats}}" wx:key="timeSlot">
+        <view class="time-slot-label">{{item.label}}</view>
+        <view class="time-slot-info">
+          <text class="time-slot-count">{{item.completed}}/{{item.total}}</text>
+          <text class="time-slot-rate">完成率 {{item.rate}}%</text>
+        </view>
+        <view class="mini-progress">
+          <view class="mini-progress-fill" style="width: {{item.rate}}%"></view>
+        </view>
+      </view>
+    </block>
+
+    <!-- 周统计详情 -->
+    <block wx:elif="{{activeTab === 'week'}}">
+      <view class="day-stats card" wx:for="{{dayStats}}" wx:key="date">
+        <view class="day-date">{{item.label}}</view>
+        <view class="day-info">
+          <text class="day-count">{{item.completed}}/{{item.total}}</text>
+          <text class="day-rate">{{item.rate}}%</text>
+        </view>
+        <view class="mini-progress">
+          <view class="mini-progress-fill" style="width: {{item.rate}}%"></view>
+        </view>
+      </view>
+    </block>
+
+    <!-- 月统计详情 -->
+    <block wx:elif="{{activeTab === 'month'}}">
+      <view class="day-stats card" wx:for="{{dayStats}}" wx:key="date">
+        <view class="day-date">{{item.label}}</view>
+        <view class="day-info">
+          <text class="day-count">{{item.completed}}/{{item.total}}</text>
+          <text class="day-rate">{{item.rate}}%</text>
+        </view>
+        <view class="mini-progress">
+          <view class="mini-progress-fill" style="width: {{item.rate}}%"></view>
+        </view>
+      </view>
+    </block>
+
+    <!-- 年统计详情 -->
+    <block wx:elif="{{activeTab === 'year'}}">
+      <view class="month-stats card" wx:for="{{monthStats}}" wx:key="month">
+        <view class="month-label">{{item.label}}</view>
+        <view class="month-info">
+          <text class="month-count">{{item.completed}}/{{item.total}}</text>
+          <text class="month-rate">{{item.rate}}%</text>
+        </view>
+        <view class="mini-progress">
+          <view class="mini-progress-fill" style="width: {{item.rate}}%"></view>
+        </view>
+      </view>
+    </block>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{stats.total === 0}}">
+    <text class="empty-icon">📊</text>
+    <text class="empty-text">该时间段暂无数据</text>
+  </view>
+</view>

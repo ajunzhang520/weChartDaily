@@ -1,0 +1,103 @@
+<!--pages/index/index.wxml-->
+<view class="container">
+  <!-- 日期选择器 -->
+  <view class="date-picker-container">
+    <picker mode="date" value="{{currentDate}}" bindchange="onDateChange">
+      <view class="date-picker">
+        <text class="date-label">📅 {{displayDate}}</text>
+        <text class="arrow">▼</text>
+      </view>
+    </picker>
+    <view class="quick-dates">
+      <view class="quick-date {{isToday ? 'active' : ''}}" bindtap="selectToday">今天</view>
+      <view class="quick-date {{isTomorrow ? 'active' : ''}}" bindtap="selectTomorrow">明天</view>
+    </view>
+  </view>
+
+  <!-- 添加计划按钮 -->
+  <button class="btn-add" bindtap="showAddModal">+ 添加计划</button>
+
+  <!-- 计划列表 -->
+  <view class="plan-list">
+    <block wx:if="{{plans.length > 0}}">
+      <view class="plan-item card" wx:for="{{plans}}" wx:key="id">
+        <view class="plan-header">
+          <view class="time-range">
+            <text class="time">{{item.startTime}}</text>
+            <text class="separator">-</text>
+            <text class="time">{{item.endTime}}</text>
+          </view>
+          <view class="actions">
+            <text class="btn-edit" bindtap="editPlan" data-id="{{item.id}}">✏️</text>
+            <text class="btn-delete" bindtap="deletePlan" data-id="{{item.id}}">🗑️</text>
+          </view>
+        </view>
+        <view class="plan-content {{item.completed ? 'completed' : ''}}">{{item.content}}</view>
+        <view class="plan-footer">
+          <checkbox checked="{{item.completed}}" bindtap="toggleComplete" data-id="{{item.id}}"/>
+          <text class="checkbox-label">{{item.completed ? '已完成' : '未完成'}}</text>
+          <text class="btn-remark" bindtap="showRemarkModal" data-id="{{item.id}}">
+            {{item.remark ? '📝 备注' : '+ 备注'}}
+          </text>
+        </view>
+        <view class="remark" wx:if="{{item.remark}}">备注：{{item.remark}}</view>
+      </view>
+    </block>
+    <block wx:else>
+      <view class="empty-state">
+        <text class="empty-icon">📝</text>
+        <text class="empty-text">暂无计划，点击上方按钮添加</text>
+      </view>
+    </block>
+  </view>
+</view>
+
+<!-- 添加/编辑计划弹窗 -->
+<view class="modal {{showModal ? 'show' : ''}}" wx:if="{{showModal}}">
+  <view class="modal-content card">
+    <view class="modal-header">
+      <text class="modal-title">{{editingPlan ? '编辑计划' : '添加计划'}}</text>
+      <text class="btn-close" bindtap="hideModal">✕</text>
+    </view>
+    <view class="modal-body">
+      <view class="form-item">
+        <text class="form-label">时间段</text>
+        <view class="time-inputs">
+          <picker mode="time" value="{{form.startTime}}" bindchange="onStartTimeChange">
+            <view class="time-input">{{form.startTime || '选择开始时间'}}</view>
+          </picker>
+          <text class="time-separator">-</text>
+          <picker mode="time" value="{{form.endTime}}" bindchange="onEndTimeChange">
+            <view class="time-input">{{form.endTime || '选择结束时间'}}</view>
+          </picker>
+        </view>
+      </view>
+      <view class="form-item">
+        <text class="form-label">计划内容</text>
+        <input class="form-input" placeholder="请输入计划内容" value="{{form.content}}" bindinput="onContentInput"/>
+      </view>
+    </view>
+    <view class="modal-footer">
+      <button class="btn-cancel" bindtap="hideModal">取消</button>
+      <button class="btn-confirm btn-primary" bindtap="savePlan">确定</button>
+    </view>
+  </view>
+</view>
+
+<!-- 备注弹窗 -->
+<view class="modal {{showRemarkModal ? 'show' : ''}}" wx:if="{{showRemarkModal}}">
+  <view class="modal-content card">
+    <view class="modal-header">
+      <text class="modal-title">添加备注</text>
+      <text class="btn-close" bindtap="hideRemarkModal">✕</text>
+    </view>
+    <view class="modal-body">
+      <textarea class="remark-textarea" placeholder="请输入备注内容" value="{{remarkContent}}" bindinput="onRemarkInput" maxlength="200"></textarea>
+      <text class="char-count">{{remarkContent.length}}/200</text>
+    </view>
+    <view class="modal-footer">
+      <button class="btn-cancel" bindtap="hideRemarkModal">取消</button>
+      <button class="btn-confirm btn-primary" bindtap="saveRemark">保存</button>
+    </view>
+  </view>
+</view>
